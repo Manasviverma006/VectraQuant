@@ -9,6 +9,8 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
@@ -16,6 +18,7 @@ from sklearn.metrics import (
     confusion_matrix,
     f1_score,
 )
+from sklearn.preprocessing import StandardScaler
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
@@ -55,44 +58,98 @@ def load_backtest_trades() -> pd.DataFrame | None:
     return bt
 
 
-@st.cache_resource(show_spinner=False)
-def load_ml_artifacts() -> dict[str, Any] | None:
-    required = [
-        MODELS_DIR / "feature_columns.pkl",
-        MODELS_DIR / "feature_scaler.pkl",
-        MODELS_DIR / "logistic_regression.pkl",
-        MODELS_DIR / "random_forest.pkl",
-        DATA_DIR / "X_test.csv",
-        DATA_DIR / "y_test.csv",
-    ]
-    if not all(p.exists() for p in required):
+def _safe_joblib_load(path: Path) -> Any | None:
+    """Attempt to load a joblib/pickle artifact, returning None on cross-version failure."""
+    if not path.exists():
+        return None
+    try:
+        return joblib.load(path)
+    except Exception:
         return None
 
-    feature_columns = list(joblib.load(MODELS_DIR / "feature_columns.pkl"))
-    scaler = joblib.load(MODELS_DIR / "feature_scaler.pkl")
-    lr_model = joblib.load(MODELS_DIR / "logistic_regression.pkl")
-    rf_model = joblib.load(MODELS_DIR / "random_forest.pkl")
 
-    X_test = pd.read_csv(DATA_DIR / "X_test.csv")[feature_columns]
-    y_test = pd.read_csv(DATA_DIR / "y_test.csv").iloc[:, 0].astype(int)
+@st.cache_resource(show_spinner=False)
+def load_ml_artifacts() -> dict[str, Any] | None:
+    x_test_path = DATA_DIR / "X_test.csv"
+    y_test_path = DATA_DIR / "y_test.csv"
+    if not x_test_path.exists() or not y_test_path.exists():
+        return None
+
+    x_test_raw = pd.read_csv(x_test_path)
+    y_test = pd.read_csv(y_test_path).iloc[:, 0].astype(int)
+
+    loaded_cols = _safe_joblib_load(MODELS_DIR / "feature_columns.pkl")
+    if isinstance(loaded_cols, (list, tuple)) and all(c in x_test_raw.columns for c in loaded_cols):
+        feature_columns = list(loaded_cols)
+    else:
+        feature_columns = list(x_test_raw.columns)
+
+    X_test = x_test_raw[feature_columns]
+
+    scaler = _safe_joblib_load(MODELS_DIR / "feature_scaler.pkl")
+    lr_model = _safe_joblib_load(MODELS_DIR / "logistic_regression.pkl")
+    rf_model = _safe_joblib_load(MODELS_DIR / "random_forest.pkl")
+    refit_used = False
+
+    # Cross-version sklearn/Python pickle mismatches (e.g., Tree.__cinit__ TypeError)
+    # are handled gracefully by refitting from the committed training split.
+    x_train_path = DATA_DIR / "X_train.csv"
+    y_train_path = DATA_DIR / "y_train.csv"
+    if (scaler is None or lr_model is None or rf_model is None) and (
+        x_train_path.exists() and y_train_path.exists()
+    ):
+        X_train = pd.read_csv(x_train_path)[feature_columns]
+        y_train = pd.read_csv(y_train_path).iloc[:, 0].astype(int)
+
+        if scaler is None:
+            scaler = StandardScaler().fit(X_train)
+            refit_used = True
+        if lr_model is None:
+            X_train_scaled = pd.DataFrame(
+                scaler.transform(X_train),
+                columns=feature_columns,
+                index=X_train.index,
+            )
+            lr_model = LogisticRegression(
+                C=1.0,
+                class_weight="balanced",
+                max_iter=1000,
+                random_state=42,
+            ).fit(X_train_scaled, y_train)
+            refit_used = True
+        if rf_model is None:
+            rf_model = RandomForestClassifier(
+                n_estimators=200,
+                max_depth=10,
+                min_samples_split=10,
+                min_samples_leaf=5,
+                class_weight="balanced",
+                random_state=42,
+                n_jobs=-1,
+            ).fit(X_train, y_train)
+            refit_used = True
+
+    if scaler is None or lr_model is None or rf_model is None:
+        return None
 
     meta_path = DATA_DIR / "test_metadata.csv"
     test_meta = pd.read_csv(meta_path) if meta_path.exists() else None
 
-    # feature_importance.csv is saved via joblib in this repo; handle both formats safely.
+    # feature_importance.csv is saved via joblib in this repo; handle joblib, CSV, or fallback.
     fi_path = MODELS_DIR / "feature_importance.csv"
     feature_importance: pd.DataFrame
-    if fi_path.exists():
+    fi_obj = _safe_joblib_load(fi_path)
+    if isinstance(fi_obj, pd.DataFrame):
+        feature_importance = fi_obj
+    elif fi_obj is not None:
+        feature_importance = pd.DataFrame(fi_obj)
+    elif fi_path.exists():
         try:
-            fi_obj = joblib.load(fi_path)
-            feature_importance = fi_obj if isinstance(fi_obj, pd.DataFrame) else pd.DataFrame(fi_obj)
+            feature_importance = pd.read_csv(fi_path)
         except Exception:
-            try:
-                feature_importance = pd.read_csv(fi_path)
-            except Exception:
-                feature_importance = pd.DataFrame(
-                    {"Feature": feature_columns, "Importance": rf_model.feature_importances_}
-                )
+            feature_importance = pd.DataFrame(
+                {"Feature": feature_columns, "Importance": rf_model.feature_importances_}
+            )
     else:
         feature_importance = pd.DataFrame(
             {"Feature": feature_columns, "Importance": rf_model.feature_importances_}
@@ -108,6 +165,7 @@ def load_ml_artifacts() -> dict[str, Any] | None:
         "y_test": y_test,
         "test_meta": test_meta,
         "feature_importance": feature_importance,
+        "refit_used": refit_used,
     }
 
 

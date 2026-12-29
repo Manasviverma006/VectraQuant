@@ -102,12 +102,12 @@ header[data-testid="stHeader"] {
 /* Main container spacing */
 .block-container {
     max-width: 1580px;
-    padding: 1.15rem 1.8rem 2.75rem 1.8rem;
+    padding: 3.6rem 1.8rem 2.75rem 1.8rem;
 }
 
 @media (max-width: 768px) {
     .block-container {
-        padding: 0.85rem 0.9rem 2rem 0.9rem;
+        padding: 3.2rem 0.9rem 2rem 0.9rem;
     }
 }
 
