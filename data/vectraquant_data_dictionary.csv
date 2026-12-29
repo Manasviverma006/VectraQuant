@@ -1,0 +1,58 @@
+column_name,data_type,category,description,notes_and_constraints
+instrument_id,string,metadata,Unique synthetic instrument identifier (VQ001-VQ005).,Not nullable; primary key component.
+symbol,string,metadata,Fictional ticker symbol for the instrument.,"ALPHATECH, NORTHBANK, GREENENERGY, METALWORKS, URBANRETAIL."
+company_name,string,metadata,Fictional company name.,Not a real public company.
+exchange,string,metadata,Simulated exchange venue code.,Always VQEX (VectraQuant Simulated Exchange; fictional).
+country,string,metadata,Simulated market jurisdiction label.,Always SIMULATED; does not represent any real country.
+trading_date,date (YYYY-MM-DD),metadata,Synthetic trading session date.,5 consecutive weekdays: 2026-01-05 to 2026-01-09.
+observation_index,integer,metadata,Sequential 1-based snapshot counter within each instrument/day session.,"Ranges from 1 to 400 per (instrument_id, trading_date)."
+timestamp,datetime (ISO-8601),metadata,Synthetic snapshot timestamp within the session.,"Starts at 09:30:00, increments by 5 seconds up to 10:03:15."
+tick_size,decimal,metadata,Minimum allowable price increment for the instrument.,0.01 for VQ001/VQ002/VQ005; 0.05 for VQ003/VQ004.
+bid_price_1,decimal,limit_order_book,Bid limit price at book depth level 1 (best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_2,decimal,limit_order_book,Bid limit price at book depth level 2 (level 2 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_3,decimal,limit_order_book,Bid limit price at book depth level 3 (level 3 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_4,decimal,limit_order_book,Bid limit price at book depth level 4 (level 4 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_5,decimal,limit_order_book,Bid limit price at book depth level 5 (level 5 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_6,decimal,limit_order_book,Bid limit price at book depth level 6 (level 6 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_7,decimal,limit_order_book,Bid limit price at book depth level 7 (level 7 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_8,decimal,limit_order_book,Bid limit price at book depth level 8 (level 8 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_9,decimal,limit_order_book,Bid limit price at book depth level 9 (level 9 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_price_10,decimal,limit_order_book,Bid limit price at book depth level 10 (level 10 below best bid).,"Positive, aligned to tick_size, strictly decreasing from level 1 to 10."
+bid_qty_1,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 1.,Strictly positive integer (>= 1).
+bid_qty_2,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 2.,Strictly positive integer (>= 1).
+bid_qty_3,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 3.,Strictly positive integer (>= 1).
+bid_qty_4,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 4.,Strictly positive integer (>= 1).
+bid_qty_5,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 5.,Strictly positive integer (>= 1).
+bid_qty_6,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 6.,Strictly positive integer (>= 1).
+bid_qty_7,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 7.,Strictly positive integer (>= 1).
+bid_qty_8,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 8.,Strictly positive integer (>= 1).
+bid_qty_9,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 9.,Strictly positive integer (>= 1).
+bid_qty_10,integer,limit_order_book,Aggregate resting bid quantity (shares) at depth level 10.,Strictly positive integer (>= 1).
+ask_price_1,decimal,limit_order_book,Ask limit price at book depth level 1 (best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_2,decimal,limit_order_book,Ask limit price at book depth level 2 (level 2 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_3,decimal,limit_order_book,Ask limit price at book depth level 3 (level 3 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_4,decimal,limit_order_book,Ask limit price at book depth level 4 (level 4 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_5,decimal,limit_order_book,Ask limit price at book depth level 5 (level 5 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_6,decimal,limit_order_book,Ask limit price at book depth level 6 (level 6 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_7,decimal,limit_order_book,Ask limit price at book depth level 7 (level 7 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_8,decimal,limit_order_book,Ask limit price at book depth level 8 (level 8 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_9,decimal,limit_order_book,Ask limit price at book depth level 9 (level 9 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_price_10,decimal,limit_order_book,Ask limit price at book depth level 10 (level 10 above best ask).,"Positive, aligned to tick_size, strictly increasing from level 1 to 10; ask_price_1 > bid_price_1."
+ask_qty_1,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 1.,Strictly positive integer (>= 1).
+ask_qty_2,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 2.,Strictly positive integer (>= 1).
+ask_qty_3,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 3.,Strictly positive integer (>= 1).
+ask_qty_4,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 4.,Strictly positive integer (>= 1).
+ask_qty_5,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 5.,Strictly positive integer (>= 1).
+ask_qty_6,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 6.,Strictly positive integer (>= 1).
+ask_qty_7,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 7.,Strictly positive integer (>= 1).
+ask_qty_8,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 8.,Strictly positive integer (>= 1).
+ask_qty_9,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 9.,Strictly positive integer (>= 1).
+ask_qty_10,integer,limit_order_book,Aggregate resting ask quantity (shares) at depth level 10.,Strictly positive integer (>= 1).
+mid_price,decimal,derived_feature,Midpoint between best bid and best ask: (bid_price_1 + ask_price_1) / 2.,Exact half-tick precision.
+spread,decimal,derived_feature,Quoted top-of-book bid-ask spread: ask_price_1 - bid_price_1.,Strictly positive multiple of tick_size (>= 1 tick).
+bid_depth_10,integer,derived_feature,Cumulative bid quantity across levels 1 through 10: sum(bid_qty_1..10).,Strictly positive integer.
+ask_depth_10,integer,derived_feature,Cumulative ask quantity across levels 1 through 10: sum(ask_qty_1..10).,Strictly positive integer.
+order_imbalance_10,float,derived_feature,Normalized 10-level order book imbalance: (bid_depth_10 - ask_depth_10) / (bid_depth_10 + ask_depth_10).,"Bounded in [-1, 1]; positive implies heavier bid-side liquidity."
+future_mid_return_5,float (nullable),ml_target,Forward 5-observation mid-price return within the same instrument and trading_date: (mid_price[t+5] - mid_price[t]) / mid_price[t].,Null for observations 396-400 of every session (125 nulls total). No cross-session leakage.
+target_direction_5,string (nullable),ml_target,3-class directional target derived from future_mid_return_5 using a +/-0.00025 (2.5 bps) neutral threshold.,"UP (> +0.00025), DOWN (< -0.00025), FLAT (within band); null for final 5 rows of every session."
+target_horizon_observations,integer,ml_target,Forecast horizon measured in number of future observations used to compute the target.,Constant value 5 indicating the 5-step (25-second) lookahead horizon.
